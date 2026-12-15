@@ -14,11 +14,37 @@ export type PreferenceTag =
   | '不介意抽烟'
   | 'AA制';
 
+export type Gender = 'female' | 'male';
+
 export interface PassengerAvatar {
   id: string;
   label: string;
   bgClass: string;
   textClass: string;
+}
+
+export interface DriverReview {
+  id: string;
+  author: string;
+  college: string;
+  date: string;
+  rating: number;
+  content: string;
+}
+
+export interface DriverProfile {
+  id: string;
+  name: string;
+  gender: Gender;
+  avatar: PassengerAvatar;
+  identityTag: string; // e.g. '嘉庚认证女车主' | '认证合作女司机' | '校友车主'
+  carModel: string; // e.g. '奶白色 比亚迪海豚'
+  plateNumber: string; // e.g. '闽E·***88'
+  completedOrders: number;
+  positiveRate: string; // e.g. '99.8%'
+  drivingYears: number;
+  verifications: string[];
+  reviews: DriverReview[];
 }
 
 export interface CarpoolTrip {
@@ -38,8 +64,9 @@ export interface CarpoolTrip {
   categories: FilterCategory[];
   note?: string;
   passengers: PassengerAvatar[];
-  isPublishedByMe?: boolean;
-  isJoinedByMe?: boolean;
+  driver: DriverProfile;
+  joinedUserIds: string[];
+  publishedByUserId?: string;
   createdAt: number;
 }
 
@@ -47,8 +74,11 @@ export interface CurrentUser {
   id: string;
   name: string;
   studentId: string;
+  gender: Gender;
   college: string;
   wechatId: string;
+  password?: string;
   completedTripsCount: number;
+  savedMoney: number;
   avatar: PassengerAvatar;
 }

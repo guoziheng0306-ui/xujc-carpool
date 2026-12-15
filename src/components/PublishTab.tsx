@@ -9,7 +9,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { CarpoolTrip, CurrentUser, PreferenceTag } from '../types';
-import { inferCategories } from '../mockData';
+import { buildDriverProfileForUser, inferCategories } from '../mockData';
 
 interface PublishTabProps {
   currentUser: CurrentUser;
@@ -52,12 +52,14 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
   const [from, setFrom] = useState('嘉庚北门');
   const [to, setTo] = useState('漳州港码头');
   const [dateChoice, setDateChoice] = useState<'今天' | '明天' | '自定义'>('今天');
-  const [customDate, setCustomDate] = useState('2026-12-16');
+  const [customDate, setCustomDate] = useState('2026-12-17');
   const [time, setTime] = useState('15:30');
   const [totalSeats, setTotalSeats] = useState(4);
   const [currentSeats, setCurrentSeats] = useState(1);
   const [price, setPrice] = useState('5');
-  const [selectedTags, setSelectedTags] = useState<PreferenceTag[]>(['AA制', '可微调时间']);
+  const [selectedTags, setSelectedTags] = useState<PreferenceTag[]>(
+    currentUser.gender === 'female' ? ['仅限女生', 'AA制'] : ['AA制', '可微调时间']
+  );
   const [wechatId, setWechatId] = useState(currentUser.wechatId);
   const [note, setNote] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
@@ -75,20 +77,24 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
   };
 
   const toggleTag = (tag: PreferenceTag) => {
+    if (tag === '仅限女生' && currentUser.gender === 'male') {
+      return;
+    }
     setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [tag, ...prev]
     );
   };
 
   const formatDateLabel = (): { dateLabel: string; rawDate: string } => {
     if (dateChoice === '今天') {
-      return { dateLabel: '今天', rawDate: '2026-12-14' };
+      return { dateLabel: '今天', rawDate: '2026-12-15' };
     }
     if (dateChoice === '明天') {
-      return { dateLabel: '明天', rawDate: '2026-12-15' };
+      return { dateLabel: '明天', rawDate: '2026-12-16' };
     }
     const parts = customDate.split('-');
-    const shortLabel = parts.length === 3 ? `${Number(parts[1])}月${Number(parts[2])}日` : customDate;
+    const shortLabel =
+      parts.length === 3 ? `${Number(parts[1])}月${Number(parts[2])}日` : customDate;
     return { dateLabel: shortLabel, rawDate: customDate };
   };
 
@@ -138,7 +144,9 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
       categories: inferCategories(from.trim(), to.trim()),
       note: note.trim() || undefined,
       passengers,
-      isPublishedByMe: true,
+      driver: buildDriverProfileForUser(currentUser),
+      joinedUserIds: [],
+      publishedByUserId: currentUser.id,
       createdAt: Date.now(),
     };
 
@@ -153,14 +161,13 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
           发布拼车行程
         </h1>
         <p className="text-xs text-zinc-500 mt-0.5">
-          仅对已通过嘉庚学号认证的同学可见
+          以「{currentUser.name} · {currentUser.college}」实名身份发布
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="px-4 pt-3.5 space-y-3.5">
         {/* Card 1: Origin & Destination */}
         <div className="bg-white rounded-2xl p-4 border border-black/[0.04] shadow-[0_4px_20px_rgba(0,0,0,0.03)] relative">
-          {/* Origin */}
           <div className="mb-3.5">
             <div className="flex items-center justify-between mb-1.5">
               <label className="flex items-center gap-2 text-xs font-medium text-zinc-500">
@@ -196,7 +203,6 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
             </div>
           </div>
 
-          {/* Swap Divider */}
           <div className="relative flex items-center my-2">
             <div className="flex-1 border-t border-black/[0.04]" />
             <button
@@ -210,7 +216,6 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
             <div className="flex-1 border-t border-black/[0.04]" />
           </div>
 
-          {/* Destination */}
           <div>
             <label className="flex items-center gap-2 text-xs font-medium text-zinc-500 mb-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#18181B]" />
@@ -247,7 +252,6 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
 
         {/* Card 2: Date & Time + Seats */}
         <div className="bg-white rounded-2xl p-4 border border-black/[0.04] shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-4">
-          {/* Date & Time */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
@@ -294,7 +298,6 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
             )}
           </div>
 
-          {/* Seats Selection */}
           <div className="pt-3 border-t border-black/[0.04] space-y-3">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-500">
@@ -399,16 +402,20 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
             </label>
             <div className="flex flex-wrap gap-2">
               {PREFERENCE_OPTIONS.map(({ tag, activeClass }) => {
+                const disabled = tag === '仅限女生' && currentUser.gender === 'male';
                 const selected = selectedTags.includes(tag);
                 return (
                   <button
                     key={tag}
                     type="button"
+                    disabled={disabled}
                     onClick={() => toggleTag(tag)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-medium active:scale-[0.96] transition-all duration-150 cursor-pointer ${
-                      selected
-                        ? activeClass
-                        : 'bg-[#F7F8FA] text-zinc-500 hover:bg-zinc-100'
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all duration-150 ${
+                      disabled
+                        ? 'bg-zinc-100 text-zinc-300 cursor-not-allowed'
+                        : selected
+                        ? `${activeClass} active:scale-[0.96] cursor-pointer`
+                        : 'bg-[#F7F8FA] text-zinc-500 hover:bg-zinc-100 active:scale-[0.96] cursor-pointer'
                     }`}
                   >
                     {tag}
@@ -453,7 +460,6 @@ export const PublishTab: React.FC<PublishTabProps> = ({ currentUser, onPublish }
           <p className="text-xs text-rose-600 text-center font-medium">{errorMsg}</p>
         )}
 
-        {/* Submit CTA */}
         <button
           type="submit"
           className="w-full py-3.5 rounded-2xl bg-[#18181B] hover:bg-zinc-800 text-white text-[15px] font-semibold shadow-[0_8px_24px_rgba(24,24,27,0.18)] active:scale-[0.98] transition-all duration-150 cursor-pointer"
