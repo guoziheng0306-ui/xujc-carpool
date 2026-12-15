@@ -348,9 +348,9 @@ export const App: React.FC = () => {
 
   return (
     <PhoneFrame onResetDemo={handleResetDemo}>
-      {/* Floating Toast Notification inside iPhone screen */}
+      {/* Floating Toast Notification above bottom Dock */}
       {toastMessage && (
-        <div className="absolute top-3 left-1/2 z-50 w-max max-w-[88%] px-4 py-2 rounded-full bg-[#18181B]/92 backdrop-blur-md text-white text-xs font-medium shadow-[0_8px_24px_rgba(0,0,0,0.18)] flex items-center gap-1.5 animate-toast-in pointer-events-none">
+        <div className="absolute bottom-[92px] left-1/2 z-50 w-max max-w-[88%] px-4 py-2 rounded-full bg-[#18181B]/92 backdrop-blur-md text-white text-xs font-medium shadow-[0_8px_24px_rgba(0,0,0,0.18)] flex items-center gap-1.5 animate-toast-in pointer-events-none">
           <Sparkles className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
           <span className="truncate">{toastMessage}</span>
         </div>
@@ -491,7 +491,7 @@ export const App: React.FC = () => {
                   <Ship className="w-3.5 h-3.5" />
                 </span>
                 <span className="truncate">
-                  漳州港快艇每 15 分钟一班，点击卡片司机栏可核验车辆资质
+                  点击卡片司机栏可核验驾照、车牌与校友评价
                 </span>
               </div>
               <span className="text-[11px] font-semibold text-[#0EA5E9] shrink-0 ml-2 tabular-nums">

@@ -142,8 +142,8 @@ export const AuthSheet: React.FC<AuthSheetProps> = ({
             }}
             className={`py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer ${
               mode === 'login'
-                ? 'bg-white text-[#18181B] shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-700'
+                ? 'bg-white text-[#18181B] shadow-sm'
+                : 'bg-transparent text-zinc-500 hover:text-zinc-700'
             }`}
           >
             学号登录
@@ -156,8 +156,8 @@ export const AuthSheet: React.FC<AuthSheetProps> = ({
             }}
             className={`py-2 rounded-xl text-xs font-semibold transition-all duration-150 cursor-pointer ${
               mode === 'register'
-                ? 'bg-white text-[#18181B] shadow-xs'
-                : 'text-zinc-500 hover:text-zinc-700'
+                ? 'bg-white text-[#18181B] shadow-sm'
+                : 'bg-transparent text-zinc-500 hover:text-zinc-700'
             }`}
           >
             新同学注册认证
@@ -353,7 +353,7 @@ export const AuthSheet: React.FC<AuthSheetProps> = ({
                   一键体验：女学生账号（林同学 · 女）
                 </div>
                 <div className="text-[11px] text-rose-500/90 truncate">
-                  设艺院 ART23056 · 自动开启女司机优先匹配与置顶
+                  设艺院 ART23056 · 开启女司机优先置顶
                 </div>
               </div>
             </div>
@@ -378,7 +378,7 @@ export const AuthSheet: React.FC<AuthSheetProps> = ({
                   一键体验：男学生账号（陈同学 · 男）
                 </div>
                 <div className="text-[11px] text-zinc-500 truncate">
-                  信息院 SWE23098 · 默认排序，仅限女生行程自动拦截
+                  信息院 SWE23098 · 仅限女生行程自动拦截
                 </div>
               </div>
             </div>
